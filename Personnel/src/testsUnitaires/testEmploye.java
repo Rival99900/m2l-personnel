@@ -1,5 +1,13 @@
 /**
- *Après des vérification, je confirme que le test est terminé.
+ * Suivi des corrections (Personnel 1 - Tests unitaires) :
+ *
+ * Remarque du prof : "Et l'ancien administrateur ?"
+ *   -> CORRIGÉ : test ancienAdministrateurPerdSesDroits ajouté.
+ *      Quand on change d'administrateur, l'ancien n'a plus les droits.
+ *
+ * Grille : tests ajoutés pour les getters et setters de Ligue
+ *   (getNomDeLaLigue, setNomDeLaLigue, getEmployesDeLaLigue) et les
+ *   getters de Employe (getNomPrenomEtMailDeLEmploye, getLigueDeLEmploye).
  */
 package testsUnitaires;
 
@@ -99,6 +107,57 @@ class testEmploye
 
 		// et l'administrateur n'a pas changé
 		assertEquals(gestionPersonnel.getRoot(), ligue.getAdministrateur());
+	}
+
+
+	@Test
+	void ancienAdministrateurPerdSesDroits() throws SauvegardeImpossible
+	{
+		// un employé devient administrateur, puis un autre le remplace
+		Employe nouveau = ligue.addEmploye("Dupont", "Léa", "l.dupont@gmail.com", "azerty");
+		ligue.setAdministrateur(employe);
+		ligue.setAdministrateur(nouveau);
+
+		// l'ancien administrateur n'a plus les droits, le nouveau les a
+		assertFalse(employe.estAdmin(ligue));
+		assertTrue(nouveau.estAdmin(ligue));
+	}
+
+
+	// Getters et setters de Ligue et Employe
+	@Test
+	void getNomDeLaLigue()
+	{
+		assertEquals("Fléchettes", ligue.getNom());
+	}
+
+	@Test
+	void setNomDeLaLigue()
+	{
+		ligue.setNom("Tennis");
+		assertEquals("Tennis", ligue.getNom());
+	}
+
+	@Test
+	void getEmployesDeLaLigue()
+	{
+		// l'employé ajouté dans preparer() est bien dans la liste de la ligue
+		assertEquals(1, ligue.getEmployes().size());
+		assertTrue(ligue.getEmployes().contains(employe));
+	}
+
+	@Test
+	void getNomPrenomEtMailDeLEmploye()
+	{
+		assertEquals("Bouchard", employe.getNom());
+		assertEquals("Gérard", employe.getPrenom());
+		assertEquals("g.bouchard@gmail.com", employe.getMail());
+	}
+
+	@Test
+	void getLigueDeLEmploye()
+	{
+		assertEquals(ligue, employe.getLigue());
 	}
 
 

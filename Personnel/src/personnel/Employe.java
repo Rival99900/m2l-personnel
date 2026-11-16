@@ -1,12 +1,13 @@
 package personnel;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
 /**
- * Employé d'une ligue hébergée par la M2L. Certains peuvent 
+ * Employé d'une ligue hébergée par la M2L. Certains peuvent
  * être administrateurs des employés de leur ligue.
  * Un seul employé, rattaché à aucune ligue, est le root.
- * Il est impossible d'instancier directement un employé, 
+ * Il est impossible d'instancier directement un employé,
  * il faut passer la méthode {@link Ligue#addEmploye addEmploye}.
  */
 
@@ -16,7 +17,9 @@ public class Employe implements Serializable, Comparable<Employe>
 	private String nom, prenom, password, mail;
 	private Ligue ligue;
 	private GestionPersonnel gestionPersonnel;
-	
+	private LocalDate dateArrivee;
+	private LocalDate dateDepart;
+
 	Employe(GestionPersonnel gestionPersonnel, Ligue ligue, String nom, String prenom, String mail, String password)
 	{
 		this.gestionPersonnel = gestionPersonnel;
@@ -25,37 +28,40 @@ public class Employe implements Serializable, Comparable<Employe>
 		this.password = password;
 		this.mail = mail;
 		this.ligue = ligue;
+		// par défaut, l'employé arrive aujourd'hui et n'est pas encore parti
+		this.dateArrivee = LocalDate.now();
+		this.dateDepart = null;
 	}
-	
+
 	/**
-	 * Retourne vrai ssi l'employé est administrateur de la ligue 
+	 * Retourne vrai ssi l'employé est administrateur de la ligue
 	 * passée en paramètre.
-	 * @return vrai ssi l'employé est administrateur de la ligue 
+	 * @return vrai ssi l'employé est administrateur de la ligue
 	 * passée en paramètre.
-	 * @param ligue la ligue pour laquelle on souhaite vérifier si this 
+	 * @param ligue la ligue pour laquelle on souhaite vérifier si this
 	 * est l'admininstrateur.
 	 */
-	
+
 	public boolean estAdmin(Ligue ligue)
 	{
 		return ligue.getAdministrateur() == this;
 	}
-	
+
 	/**
 	 * Retourne vrai ssi l'employé est le root.
 	 * @return vrai ssi l'employé est le root.
 	 */
-	
+
 	public boolean estRoot()
 	{
 		return gestionPersonnel.getRoot() == this;
 	}
-	
+
 	/**
 	 * Retourne le nom de l'employé.
-	 * @return le nom de l'employé. 
+	 * @return le nom de l'employé.
 	 */
-	
+
 	public String getNom()
 	{
 		return nom;
@@ -65,7 +71,7 @@ public class Employe implements Serializable, Comparable<Employe>
 	 * Change le nom de l'employé.
 	 * @param nom le nouveau nom.
 	 */
-	
+
 	public void setNom(String nom)
 	{
 		this.nom = nom;
@@ -75,15 +81,15 @@ public class Employe implements Serializable, Comparable<Employe>
 	 * Retourne le prénom de l'employé.
 	 * @return le prénom de l'employé.
 	 */
-	
+
 	public String getPrenom()
 	{
 		return prenom;
 	}
-	
+
 	/**
 	 * Change le prénom de l'employé.
-	 * @param prenom le nouveau prénom de l'employé. 
+	 * @param prenom le nouveau prénom de l'employé.
 	 */
 
 	public void setPrenom(String prenom)
@@ -95,12 +101,12 @@ public class Employe implements Serializable, Comparable<Employe>
 	 * Retourne le mail de l'employé.
 	 * @return le mail de l'employé.
 	 */
-	
+
 	public String getMail()
 	{
 		return mail;
 	}
-	
+
 	/**
 	 * Change le mail de l'employé.
 	 * @param mail le nouveau mail de l'employé.
@@ -118,7 +124,7 @@ public class Employe implements Serializable, Comparable<Employe>
 	 * de l'employé.
 	 * @param password le password auquel comparer celui de l'employé.
 	 */
-	
+
 	public boolean checkPassword(String password)
 	{
 		return this.password.equals(password);
@@ -126,9 +132,9 @@ public class Employe implements Serializable, Comparable<Employe>
 
 	/**
 	 * Change le password de l'employé.
-	 * @param password le nouveau password de l'employé. 
+	 * @param password le nouveau password de l'employé.
 	 */
-	
+
 	public void setPassword(String password)
 	{
 		this.password= password;
@@ -138,17 +144,75 @@ public class Employe implements Serializable, Comparable<Employe>
 	 * Retourne la ligue à laquelle l'employé est affecté.
 	 * @return la ligue à laquelle l'employé est affecté.
 	 */
-	
+
 	public Ligue getLigue()
 	{
 		return ligue;
 	}
 
 	/**
+	 * Retourne la date d'arrivée de l'employé.
+	 * @return la date d'arrivée de l'employé.
+	 */
+
+	public LocalDate getDateArrivee()
+	{
+		return dateArrivee;
+	}
+
+	/**
+	 * Retourne la date de départ de l'employé, ou null si l'employé n'est pas parti.
+	 * @return la date de départ de l'employé, ou null.
+	 */
+
+	public LocalDate getDateDepart()
+	{
+		return dateDepart;
+	}
+
+	/**
+	 * Change les deux dates de l'employé.
+	 * Lève IllegalArgumentException si la date d'arrivée est absente,
+	 * ou si la date de départ est antérieure à la date d'arrivée.
+	 * @param arrivee la date d'arrivée (obligatoire).
+	 * @param depart la date de départ, ou null si l'employé n'est pas parti.
+	 */
+
+	public void setDates(LocalDate arrivee, LocalDate depart)
+	{
+		if (arrivee == null)
+			throw new IllegalArgumentException("la date d'arrivée est obligatoire.");
+		if (depart != null && depart.isBefore(arrivee))
+			throw new IllegalArgumentException("la date de départ ne peut pas être avant la date d'arrivée.");
+		this.dateArrivee = arrivee;
+		this.dateDepart = depart;
+	}
+
+	/**
+	 * Change la date d'arrivée, en gardant la date de départ.
+	 * @param arrivee la nouvelle date d'arrivée.
+	 */
+
+	public void setDateArrivee(LocalDate arrivee)
+	{
+		setDates(arrivee, dateDepart);
+	}
+
+	/**
+	 * Change la date de départ, en gardant la date d'arrivée.
+	 * @param depart la nouvelle date de départ, ou null.
+	 */
+
+	public void setDateDepart(LocalDate depart)
+	{
+		setDates(dateArrivee, depart);
+	}
+
+	/**
 	 * Supprime l'employé. Si celui-ci est un administrateur, le root
 	 * récupère les droits d'administration sur sa ligue.
 	 */
-	
+
 	public void remove()
 	{
 		Employe root = gestionPersonnel.getRoot();
@@ -170,7 +234,7 @@ public class Employe implements Serializable, Comparable<Employe>
 			return cmp;
 		return getPrenom().compareTo(autre.getPrenom());
 	}
-	
+
 	@Override
 	public String toString()
 	{

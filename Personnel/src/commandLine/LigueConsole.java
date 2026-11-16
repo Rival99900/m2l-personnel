@@ -10,7 +10,7 @@ import commandLineMenus.Option;
 
 import personnel.*;
 
-public class LigueConsole 
+public class LigueConsole
 {
 	private GestionPersonnel gestionPersonnel;
 	private EmployeConsole employeConsole;
@@ -38,8 +38,8 @@ public class LigueConsole
 
 	private Option afficher(final Ligue ligue)
 	{
-		return new Option("Afficher la ligue", "l", 
-				() -> 
+		return new Option("Afficher la ligue", "l",
+				() ->
 				{
 					System.out.println(ligue);
 					System.out.println("administrée par " + ligue.getAdministrateur());
@@ -53,7 +53,7 @@ public class LigueConsole
 
 	private Option ajouterLigue()
 	{
-		return new Option("Ajouter une ligue", "a", () -> 
+		return new Option("Ajouter une ligue", "a", () ->
 		{
 			try
 			{
@@ -65,13 +65,13 @@ public class LigueConsole
 			}
 		});
 	}
-	
+
 	private Menu editerLigue(Ligue ligue)
 	{
 		Menu menu = new Menu("Editer " + ligue.getNom());
 		menu.add(afficher(ligue));
 		menu.add(gererEmployes(ligue));
-		//menu.add(changerAdministrateur(ligue));
+		menu.add(changerAdministrateur(ligue));
 		menu.add(changerNom(ligue));
 		menu.add(supprimer(ligue));
 		menu.addBack("q");
@@ -80,30 +80,30 @@ public class LigueConsole
 
 	private Option changerNom(final Ligue ligue)
 	{
-		return new Option("Renommer", "r", 
+		return new Option("Renommer", "r",
 				() -> {ligue.setNom(getString("Nouveau nom : "));});
 	}
 
 	private List<Ligue> selectionnerLigue()
 	{
-		return new List<Ligue>("Sélectionner une ligue", "e", 
+		return new List<Ligue>("Sélectionner une ligue", "e",
 				() -> new ArrayList<>(gestionPersonnel.getLigues()),
 				(element) -> editerLigue(element)
 				);
 	}
-	
+
 	private Option ajouterEmploye(final Ligue ligue)
 	{
 		return new Option("ajouter un employé", "a",
-				() -> 
+				() ->
 				{
-					ligue.addEmploye(getString("nom : "), 
-						getString("prenom : "), getString("mail : "), 
+					ligue.addEmploye(getString("nom : "),
+						getString("prenom : "), getString("mail : "),
 						getString("password : "));
 				}
 		);
 	}
-	
+
 	private Menu gererEmployes(Ligue ligue)
 	{
 		Menu menu = new Menu("Gérer les employés de " + ligue.getNom(), "e");
@@ -117,28 +117,47 @@ public class LigueConsole
 
 	private List<Employe> supprimerEmploye(final Ligue ligue)
 	{
-		return new List<>("Supprimer un employé", "s", 
+		return new List<>("Supprimer un employé", "s",
 				() -> new ArrayList<>(ligue.getEmployes()),
 				(index, element) -> {element.remove();}
 				);
 	}
-	
+
+	/**
+	 * Choisit le nouvel administrateur de la ligue parmi ses employés.
+	 * Si l'employé n'est pas de cette ligue, DroitsInsuffisants est levée
+	 * et le message d'erreur est affiché au lieu de planter.
+	 */
 	private List<Employe> changerAdministrateur(final Ligue ligue)
 	{
-		return null;
-	}		
+		return new List<>("Changer d'administrateur", "c",
+				() -> new ArrayList<>(ligue.getEmployes()),
+				(index, element) ->
+				{
+					try
+					{
+						ligue.setAdministrateur(element);
+						System.out.println(element + " est maintenant administrateur de " + ligue.getNom());
+					}
+					catch (DroitsInsuffisants exception)
+					{
+						System.err.println("Impossible : " + element + " n'est pas un employé de cette ligue");
+					}
+				}
+				);
+	}
 
 	private List<Employe> modifierEmploye(final Ligue ligue)
 	{
-		return new List<>("Modifier un employé", "e", 
+		return new List<>("Modifier un employé", "e",
 				() -> new ArrayList<>(ligue.getEmployes()),
 				employeConsole.editerEmploye()
 				);
 	}
-	
+
 	private Option supprimer(Ligue ligue)
 	{
 		return new Option("Supprimer", "d", () -> {ligue.remove();});
 	}
-	
+
 }
