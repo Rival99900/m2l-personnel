@@ -1,4 +1,3 @@
-
 package commandLine;
 
 import static commandLineMenus.rendering.examples.util.InOut.getString;
