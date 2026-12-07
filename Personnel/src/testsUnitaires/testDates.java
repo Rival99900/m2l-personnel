@@ -44,7 +44,7 @@ class testDates
 	{
 		employe.setDates(LocalDate.of(2026, 9, 1), null);
 
-		assertNull(employe.getDateDepart());
+		assertNu(employe.getDateDepart());
 	}
 
 	// Une date de départ avant la date d'arrivée est refusée (ordre incohérent)
